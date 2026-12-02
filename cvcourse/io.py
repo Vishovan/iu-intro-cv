@@ -91,7 +91,12 @@ def video_frames(source, *, max_frames=None, step=1, gray=False, resize=None):
     """
     if isinstance(source, str) and not os.path.exists(source):
         _read_bytes(source)                       # ради подробного сообщения
-    cap = cv2.VideoCapture(source)
+    if isinstance(source, int):
+        # На macOS для встроенной/внешней камеры явно указываем AVFoundation
+        backend = getattr(cv2, "CAP_AVFOUNDATION", cv2.CAP_ANY)
+        cap = cv2.VideoCapture(source, backend)
+    else:
+        cap = cv2.VideoCapture(source)
     if not cap.isOpened():
         raise RuntimeError(
             "Не удалось открыть источник видео: %r.\n"
